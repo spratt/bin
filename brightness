@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# Define brightness levels
+BRIGHTNESS_LEVELS=(600 6000 60000)
+STATE_FILE="/tmp/.brightness_state"
+
+# Read current state or initialize to 0
+if [ -f "$STATE_FILE" ]; then
+    CURRENT_INDEX=$(cat "$STATE_FILE")
+else
+    CURRENT_INDEX=0
+fi
+
+# Get next brightness level
+BRIGHTNESS=${BRIGHTNESS_LEVELS[$CURRENT_INDEX]}
+
+# Apply brightness
+/usr/local/bin/asdcontrol /dev/usb/hiddev3 $BRIGHTNESS > /dev/null
+
+# Update state for next call (cycle through 0, 1, 2)
+NEXT_INDEX=$(( (CURRENT_INDEX + 1) % ${#BRIGHTNESS_LEVELS[@]} ))
+echo $NEXT_INDEX > "$STATE_FILE"
+
+echo "Brightness set to: $BRIGHTNESS"
